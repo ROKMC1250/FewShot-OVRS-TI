@@ -1,0 +1,2 @@
+# Zero-shot lower bound: every class queried with its name.
+method: zero_shot

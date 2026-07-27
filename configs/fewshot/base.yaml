@@ -1,0 +1,29 @@
+# Shared settings. Method yaml is deep-merged on top; --set a.b=c overrides one key.
+dataset:
+  name: isaid
+  data_root: datasets/isaid
+
+support:
+  source: val_holdout          # train | val_holdout (drawn patches are excluded from evaluation)
+  min_px: 50                   # minimum pixels for a support candidate
+  min_rel: 0.01                # minimum fraction of the patch; below this the training signal
+                               # disappears at the fitting resolution and the fit collapses
+  list: null                   # optional {class: [patch_id, ...]} JSON pinning the support
+
+eval:
+  prob_thd: 0.5                # after argmax, max < thd falls to background (SegEarth-OV3 cfg_iSAID)
+  conf_thd: 0.4                # SAM3 instance confidence threshold
+  use_sem_seg: true
+  use_presence_score: true
+  use_transformer_decoder: true
+  query_batch: 4               # images per set_image_batch; qb=8 with gc=128 runs out of memory on 48GB
+  ground_chunk: 32             # prompts per forward_grounding call
+  save_panels: true
+  save_batch: 8
+  viz_every: 400               # score map dump every N patches; 0 = off
+  # Text channels of the classes left on their names, built once per set by
+  # evaluate.py --build-cache (~27GB). Ignored automatically if the metadata disagrees.
+  seen_cache: results/isaid/_seen_cache
+
+runtime:
+  device: cuda

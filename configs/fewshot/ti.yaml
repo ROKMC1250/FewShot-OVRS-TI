@@ -1,0 +1,16 @@
+method: ti
+
+train:
+  steps: 300
+  lr: 1.0e-2
+  M: 2                # pseudo-word tokens per class
+  form: replace       # replace: query with the token alone | attach: "<name> <token>"
+  init: word          # word: start from the class name embedding | random
+  tau: 0.1            # log-sum-exp temperature softening max(instance, semantic)
+  lambda_dice: 1.0
+  lambda_pres: 0.5    # presence -> 1, supervised separately from the segmentation term
+  lambda_neg: 0.5     # cross-class negative on the other enrolled classes' support
+  neg_per_step: 2
+  ema_decay: 0.99
+  dihedral: true      # precompute backbone features for the 8 square symmetries
+  train_res: 0        # 0 = loss at the native semantic_seg resolution
