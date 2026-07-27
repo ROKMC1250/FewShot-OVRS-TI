@@ -1,0 +1,29 @@
+# Install torch first from the CUDA index that matches your driver, e.g.
+#   pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cu128
+# then: pip install -r requirements.txt
+#
+# SAM3 is not on PyPI. The SegEarth-OV3 fork is imported through PYTHONPATH rather than
+# installed; see the Installation section of README.md.
+
+torch==2.10.0
+torchvision==0.25.0
+
+numpy>=2.0
+pillow>=11
+pyyaml>=6.0
+opencv-python-headless>=4.10
+scipy>=1.14
+timm>=1.0.15
+einops>=0.8
+ftfy>=6.1
+regex
+pycocotools>=2.0.8
+tqdm
+psutil                      # required by the SAM3 predictor, not declared upstream
+setuptools<81               # SAM3 model_builder still imports pkg_resources
+
+# SegEarth-OV3 borrows the mmsegmentation dataset and metric stack. The mmcv CUDA ops
+# are never called, so mmcv-lite plus src/mmseg_shim is enough.
+mmengine==0.10.7
+mmcv-lite==2.1.0
+mmsegmentation==1.2.2

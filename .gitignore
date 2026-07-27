@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv
+venv/
+
+# checkpoints, learned tokens, cached features, raw metric dumps
+*.pt
+*.pth
+*.npz
+*.npy
+_feature_cache*/
+
+# data / outputs / third-party checkouts (kept out of the repo)
+datasets/*
+!datasets/.gitkeep
+results/*
+!results/.gitkeep
+weights/*
+!weights/.gitkeep
+repos
+
+*.pdf
+
+.DS_Store
+.ipynb_checkpoints/
