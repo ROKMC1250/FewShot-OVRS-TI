@@ -2,7 +2,8 @@
 
 This repository contains the official implementation of *Few-Shot Open-Vocabulary Remote Sensing
 Segmentation via Textual Inversion*. It builds on a frozen
-[SegEarth-OV3](https://github.com/likyoo/SegEarth-OV3) and follows its environment and data format.
+[SegEarth-OV3](https://github.com/earth-insights/SegEarth-OV-3), which is used unmodified, and
+follows its environment and data format.
 
 ## Overview
 
@@ -21,31 +22,24 @@ recovered by a better one, so its failure was nominal. `ground track field` is r
 in the candidate set and needs an address that is learned rather than written. Separating the two
 is the core of the study.
 
+## Method
+
 <p align="center">
   <img src="assets/framework.png" width="98%" alt="Framework and token trajectory">
 </p>
 
 We recover the address by textual inversion. A small set of pseudo-word embeddings is fitted on a
 few support masks while every module of the segmenter stays frozen, and gradients reach only the
-learnable token. The support is then discarded and the category is queried by the learned token
-alone, so inference stays text only and the enrolled categories compete with the ones left on
-their names in a single full-vocabulary argmax. The right panel projects each category from its
-name initialization to the learned token: the token leaves the name and settles somewhere else
-rather than refining it in place.
+learnable token. The loss mirrors the score the model ranks categories by at inference, with the
+hard maximum over its two read-outs softened by a log-sum-exp, the presence score supervised on
+its own so an early presence near zero cannot stall the fit, and a cross-class negative that keeps
+one category from spreading onto a visually similar sibling.
 
-<p align="center">
-  <img src="assets/compared_approaches.png" width="98%" alt="Compared approaches">
-</p>
-
-The same frozen model backs all five ways of specifying a category, which differ only in how the
-category enters the query. **Zero-shot** uses the class name. **Name Ensemble** queries several
-candidate names and takes the pixelwise maximum. **SegRAG** turns the support masks into point
-prompts through a DINOv3 feature bank. **FSS-SAM3** arranges support and query into one canvas and
-reads off box prompts. **Ours** enrolls a learned text token and queries with it alone.
-
-This repository contains the last two: our method and the zero-shot reference it is measured
-against. The other baselines are reproductions of published work and are not redistributed here;
-their numbers in the tables below were produced under this same protocol.
+The support is then discarded and the category is queried by the learned token alone, so inference
+stays text only and the enrolled categories compete with the ones left on their names in a single
+full-vocabulary argmax. The right panel projects each category from its name initialization to the
+learned token: the token leaves the name and settles somewhere else rather than refining it in
+place.
 
 ## Key Results
 
@@ -53,7 +47,9 @@ their numbers in the tables below were produced under this same protocol.
 
 mIoU in percent, as mean and standard deviation over three support draws chosen by seed, one block
 per shot count. `Avg` is the mean over the eight datasets, and bold marks the best few-shot method
-per column within a block.
+per column within a block. This repository implements our method and the zero-shot reference;
+Name Ensemble, SegRAG and FSS-SAM3 are reproductions of published work, run under this same
+protocol but not redistributed here.
 
 **References that do not use support.** The fully supervised reference is a SegFormer-b0 trained
 on full data, with values taken from SegEarth-OV3.
@@ -114,7 +110,7 @@ soccer field, which marks the boundary where the difficulty is visual rather tha
 git clone https://github.com/ROKMC1250/FewShot-OVRS-TI
 cd FewShot-OVRS-TI
 
-# uv venv (python 3.11) + torch 2.10 (cu128) + DINOv3 and common dependencies
+# uv venv (python 3.11) + torch 2.10 (cu128) + the SAM3 and mmsegmentation dependencies
 bash scripts/setup_env.sh
 ```
 
@@ -123,22 +119,21 @@ with plain pip instead, follow the header of `requirements.txt`.
 
 SAM3 is **not** installed from PyPI. The canonical SAM3 code for this project is the SegEarth-OV3
 fork, which is the only version that exposes the object score, the semantic mask logits and the
-presence score that our objective needs. Clone the upstream repositories next to the code:
+presence score that our objective needs. Clone the upstream repositories next to the code.
+SegEarth-OV3 is used exactly as released; the two converter repositories need the one-line
+Pillow fix noted under Data Preparation:
 
 ```bash
 mkdir -p repos
-git clone https://github.com/likyoo/SegEarth-OV3 repos/SegEarth-OV-3
-git clone https://github.com/likyoo/SegEarth-OV  repos/SegEarth-OV        # dataset converters
-git clone https://github.com/open-mmlab/mmsegmentation repos/mmsegmentation   # iSAID converter
+git clone https://github.com/earth-insights/SegEarth-OV-3 repos/SegEarth-OV-3
+git clone https://github.com/likyoo/SegEarth-OV           repos/SegEarth-OV      # dataset converters
+git clone https://github.com/open-mmlab/mmsegmentation    repos/mmsegmentation   # iSAID converter
 ```
 
 `train.py` and `evaluate.py` set `PYTHONPATH` themselves, so nothing else has to be exported.
 The shim under `src/mmseg_shim` replaces the compiled mmcv operators with stubs, which is safe
 because SAM3 never calls them, and it lets `mmcv-lite` stand in for a full mmcv build under
 torch 2.10.
-
-> **Hardware note.** All experiments run on four RTX A6000 (Ampere) GPUs. FlashAttention-3 is
-> Hopper only, so it must stay uninstalled and the model runs with `use_fa3=False`.
 
 ### SAM3 weights
 
@@ -197,6 +192,28 @@ Support is drawn from the training split and evaluation runs on the disjoint tes
 > comparing methods against each other under an identical protocol, but they are **not**
 > comparable to published UAVid results. Support masks are held out from the evaluation pool.
 
+### Expected layout
+
+Once the downloads and the converters have run, `datasets/` should look like this. The paths are
+what `src/fewshot/data.py` and `src/fewshot/datasets_generic.py` resolve, so a dataset in the
+wrong place fails at load time rather than silently:
+
+```
+datasets/
+├── isaid/            img_dir/{train,val}/*.png      ann_dir/{train,val}/*_instance_color_RGB.png
+├── loveda/           img_dir/{train,val}/*.png      ann_dir/{train,val}/*.png
+├── potsdam/          img_dir/{train,val}/*.png      ann_dir/{train,val}/*.png
+├── vaihingen/        img_dir/{train,val}/*.png      ann_dir/{train,val}/*.png
+├── uavid/            img_dir/test/*.png             ann_dir/test/*.png
+├── openearthmap/     {train,val}/images/*.tif       {train,val}/labels/*.tif
+├── udd5/             {train,val}/src/*.JPG          {train,val}/gt/*.png
+└── vdd/              {train,test}/src/*.JPG         {train,test}/gt/*.png
+```
+
+Two of the splits are not the ones the dataset ships by default: iSAID draws its support from a
+held-out part of `val` because that is where the tiled annotations are, and UAVid has only the
+locally tiled `test` pool, from which the support patches are removed.
+
 ## Training
 
 `train.py` fits the pseudo-word tokens and writes them to
@@ -251,28 +268,9 @@ pass is a full zero-shot evaluation, so it also checks the setup:
 python evaluate.py --dataset isaid --fold w10 --build-cache --gpus 0,1,2,3
 ```
 
-## Limitations
-
-The diagnosis separates categories whose failure is nominal from categories whose failure is
-visual, and the learned address speaks only to the first. Where the difficulty lies in how a
-category appears from above rather than in how it is named, as on baseball diamond and soccer
-field, a method that carries visual evidence into inference recovers more. The address is also
-fitted per category and held fixed across a dataset, which leaves it sensitive to the particular
-masks seen. Per-class accuracy varies across support draws, with a standard deviation near ten
-points on soccer field, which is why every number is averaged over three seeds.
-
-## Acknowledgements
-
-This work builds on [SegEarth-OV3](https://github.com/likyoo/SegEarth-OV3) and
-[SAM 3](https://github.com/facebookresearch/sam3), and reproduces
-[SegRAG](https://arxiv.org/abs/2605.17630) and
-[Few-Shot Semantic Segmentation Meets SAM3](https://arxiv.org/abs/2604.05433) as baselines under
-our protocol. Textual inversion follows [Gal et al.](https://arxiv.org/abs/2208.01618)
-
 ## License
 
-Apache-2.0. The datasets, SAM3 weights and the baseline implementations are distributed under
-their own licenses.
+Apache-2.0. The datasets and the SAM3 weights are distributed under their own licenses.
 
 ## Citation
 
