@@ -131,7 +131,7 @@ git clone https://github.com/open-mmlab/mmsegmentation    repos/mmsegmentation  
 ```
 
 `train.py` and `evaluate.py` set `PYTHONPATH` themselves, so nothing else has to be exported.
-The shim under `src/mmseg_shim` replaces the compiled mmcv operators with stubs, which is safe
+The shim under `fewshot_ti/mmseg_shim` replaces the compiled mmcv operators with stubs, which is safe
 because SAM3 never calls them, and it lets `mmcv-lite` stand in for a full mmcv build under
 torch 2.10.
 
@@ -194,9 +194,9 @@ Support is drawn from the training split and evaluation runs on the disjoint tes
 
 ### Expected layout
 
-Once the downloads and the converters have run, `datasets/` should look like this. The paths are
-what `src/fewshot/data.py` and `src/fewshot/datasets_generic.py` resolve, so a dataset in the
-wrong place fails at load time rather than silently:
+`datasets/` ships as an empty skeleton, and the downloads and converters fill it in. These are
+the paths `fewshot_ti/data.py` and `fewshot_ti/datasets.py` resolve, so a dataset in the wrong
+place fails at load time rather than silently:
 
 ```
 datasets/
@@ -213,6 +213,9 @@ datasets/
 Two of the splits are not the ones the dataset ships by default: iSAID draws its support from a
 held-out part of `val` because that is where the tiled annotations are, and UAVid has only the
 locally tiled `test` pool, from which the support patches are removed.
+
+`datasets/` is a good place for a symlink to a large disk; point either the directory itself or
+the individual dataset directories at it.
 
 ## Training
 
@@ -232,7 +235,7 @@ Passing several learning rates fits one candidate per rate, one GPU each, and ke
 the candidate with the best fit on its own support. That is the recipe behind the reported iSAID
 numbers; a single `--lr 1e-2` is enough elsewhere.
 
-The iSAID enrollment sets are defined by `ISAID_WEAK_SETS` in `src/fewshot/data.py`: `w10` is the
+The iSAID enrollment sets are defined by `ISAID_WEAK_SETS` in `fewshot_ti/data.py`: `w10` is the
 five categories used for the main result, `w15` and `w20` extend it. Everything else is
 configuration, which lives in `configs/fewshot/<method>.yaml` merged over `base.yaml`; the command
 line carries only the experiment axes and `--set key=value` overrides. Every run writes its fully

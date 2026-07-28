@@ -22,9 +22,9 @@ import os
 
 import numpy as np
 
-from src.fewshot import data as D
-from src.fewshot import launch
-from src.fewshot.datasets_generic import REGISTRY, eval_patch_count
+from fewshot_ti import data as D
+from fewshot_ti import launch
+from fewshot_ti.datasets import REGISTRY, eval_patch_count
 
 METHODS = ["zero_shot", "ti"]
 NO_SUPPORT = {"zero_shot"}
@@ -52,7 +52,7 @@ def parse_args():
 
 def report(areas_dir, header, fold=None):
     """Sum the shards -> per-class IoU and accuracy, plus the enrolled/retained split."""
-    from src.fewshot.protocol import combined_areas, split_miou   # pulls in torch, so keep it local
+    from fewshot_ti.protocol import combined_areas, split_miou   # pulls in torch, so keep it local
 
     ai, au, al, _, classes = combined_areas(areas_dir)
     iou = np.where(au > 0, ai / np.maximum(au, 1e-9), np.nan)
@@ -71,7 +71,7 @@ def build_cache(fold, gpus):
     out = os.path.join(launch.ROOT, SEEN_CACHE)
     n = len(D.list_val_patches(os.path.join(launch.ROOT, "datasets/isaid"), "val"))
     print(f"[evaluate] caching the text channels of set {fold} over {n} patches")
-    jobs = [(gpus[i], ["-m", "src.fewshot.seen_cache", "--start", str(s), "--end", str(e),
+    jobs = [(gpus[i], ["-m", "fewshot_ti.seen_cache", "--start", str(s), "--end", str(e),
                        "--shard", str(i), "--out", SEEN_CACHE, "--sets", str(fold)],
              os.path.join(out, "logs", f"shard_{i}.log"), f"patches [{s},{e})")
             for i, (s, e) in enumerate(launch.shard_ranges(n, len(gpus)))]
@@ -111,11 +111,11 @@ def main():
         token_arg = ["--token-cache", tokens]
 
     if isaid:
-        module = "src.fewshot.runner"
+        module = "fewshot_ti.runner"
         axes = ["--fold", str(fold) if fold else "none"]
         n = len(D.list_val_patches(os.path.join(launch.ROOT, "datasets/isaid"), "val"))
     else:
-        module = "src.fewshot.runner_generic"
+        module = "fewshot_ti.runner_generic"
         axes = ["--dataset", args.dataset]
         n = eval_patch_count(args.dataset)
 

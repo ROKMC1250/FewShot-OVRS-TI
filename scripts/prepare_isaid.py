@@ -16,7 +16,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from src.fewshot import data as D  # noqa: E402
+from fewshot_ti import data as D  # noqa: E402
 
 DATA_ROOT = "datasets/isaid"
 CONVERTER = "repos/mmsegmentation/tools/dataset_converters/isaid.py"

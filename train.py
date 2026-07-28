@@ -17,8 +17,8 @@ import os
 
 import torch
 
-from src.fewshot import launch
-from src.fewshot.datasets_generic import REGISTRY
+from fewshot_ti import launch
+from fewshot_ti.datasets import REGISTRY
 
 
 def parse_args():
@@ -67,7 +67,7 @@ def main():
 
     axes = (["--fold", str(args.fold)] if args.dataset == "isaid"
             else ["--dataset", args.dataset])
-    module = "src.fewshot.runner" if args.dataset == "isaid" else "src.fewshot.runner_generic"
+    module = "fewshot_ti.runner" if args.dataset == "isaid" else "fewshot_ti.runner_generic"
     overrides = [x for kv in args.sets for x in ("--set", kv)]
 
     print(f"[train] {args.dataset} {tag}: {len(args.lr)} candidate(s) at lr {', '.join(args.lr)}")

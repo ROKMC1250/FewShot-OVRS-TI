@@ -12,8 +12,9 @@ venv/
 _feature_cache*/
 
 # data / outputs / third-party checkouts (kept out of the repo)
-datasets/*
-!datasets/.gitkeep
+datasets/**
+!datasets/**/
+!datasets/**/.gitkeep
 results/*
 !results/.gitkeep
 weights/*

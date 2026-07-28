@@ -10,6 +10,17 @@ cd "$(dirname "$0")/.."
 PY=.venv/bin/python
 export HF_HUB_ENABLE_HF_TRANSFER=1
 
+# The empty directory skeleton ships with the repository; recreate it in case a
+# dataset directory was replaced by a symlink to a larger disk.
+mkdir -p datasets/isaid/{img_dir,ann_dir}/{train,val} \
+         datasets/loveda/{img_dir,ann_dir}/{train,val} \
+         datasets/potsdam/{img_dir,ann_dir}/{train,val} \
+         datasets/vaihingen/{img_dir,ann_dir}/{train,val} \
+         datasets/uavid/{img_dir,ann_dir}/test \
+         datasets/openearthmap/{train,val}/{images,labels} \
+         datasets/udd5/{train,val}/{src,gt} \
+         datasets/vdd/{train,test}/{src,gt}
+
 echo "########## iSAID masks (Hugging Face, ~212MB) ##########"
 $PY - <<'PYCODE' || echo "!! failed; see repos/SegEarth-OV/dataset_prepare.md for the fallback"
 from huggingface_hub import snapshot_download
