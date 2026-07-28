@@ -19,11 +19,13 @@ ftfy>=6.1
 regex
 pycocotools>=2.0.8
 tqdm
+huggingface_hub>=1.0        # SAM3 weights and the iSAID masks
+gdown                       # DOTA images, used by scripts/download_datasets.sh
 psutil                      # required by the SAM3 predictor, not declared upstream
 setuptools<81               # SAM3 model_builder still imports pkg_resources
 
 # SegEarth-OV3 borrows the mmsegmentation dataset and metric stack. The mmcv CUDA ops
-# are never called, so mmcv-lite plus src/mmseg_shim is enough.
+# are never called, so mmcv-lite plus fewshot_ti/mmseg_shim is enough.
 mmengine==0.10.7
 mmcv-lite==2.1.0
 mmsegmentation==1.2.2

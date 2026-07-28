@@ -25,7 +25,7 @@ echo "########## iSAID masks (Hugging Face, ~212MB) ##########"
 $PY - <<'PYCODE' || echo "!! failed; see repos/SegEarth-OV/dataset_prepare.md for the fallback"
 from huggingface_hub import snapshot_download
 p = snapshot_download("isaaccorley/isaid", repo_type="dataset",
-                      local_dir="datasets/isaid/masks", local_dir_use_symlinks=False)
+                      local_dir="datasets/isaid/masks")
 print("iSAID masks ->", p)
 PYCODE
 

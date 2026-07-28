@@ -19,7 +19,7 @@ echo "### dependencies ###"
 # setuptools<81: SAM3's model_builder still imports pkg_resources. psutil is an
 # undeclared dependency of the SAM3 predictor.
 $UVPIP "setuptools<81" psutil ftfy regex timm einops scipy pillow \
-       opencv-python-headless pycocotools
+       opencv-python-headless pycocotools huggingface_hub gdown
 
 echo "### mmsegmentation stack (dataset layout + IoU metric; mmcv CUDA ops are shimmed) ###"
 $UVPIP mmengine==0.10.7 mmcv-lite==2.1.0 mmsegmentation==1.2.2

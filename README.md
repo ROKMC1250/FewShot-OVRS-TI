@@ -141,12 +141,19 @@ The SAM3 checkpoint is gated on the Hugging Face Hub.
 
 1. Request access at [facebook/sam3](https://huggingface.co/facebook/sam3).
 2. `hf auth login`
-3. Download to the path SegEarth-OV3 expects:
+3. Download both files into `weights/sam3/`, which is where the harness looks:
 
 ```python
-from sam3.model_builder import download_ckpt_from_hf
-ckpt = download_ckpt_from_hf(version="sam3")     # or place the file at weights/sam3/sam3.pt
+from huggingface_hub import hf_hub_download
+
+for name in ("sam3.pt", "config.json"):
+    hf_hub_download("facebook/sam3", name, local_dir="weights/sam3")
 ```
+
+`weights/sam3/sam3.pt` (3.4 GB) is the only checkpoint this repository needs; the BPE
+tokenizer comes from the SegEarth-OV3 checkout and the learned tokens are written under
+`results/`. To keep the weights elsewhere, pass the path through
+`SegEarthScorer(...)` or symlink `weights/sam3`.
 
 ## Data Preparation
 
