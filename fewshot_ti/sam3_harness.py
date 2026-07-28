@@ -7,6 +7,9 @@ The SAM3 used here is the SegEarth-OV3 fork, not the stock package. Only the for
 produces object_score, semantic_mask_logits and presence_score, so build() puts the
 fork at the front of sys.path.
 
+With checkpoint_path left at None the fork pulls the weights from the Hugging Face cache,
+downloading them once. Set it to reuse a copy that already exists somewhere else.
+
 OVSS post-processing, fixed:
   1) instance aggregation : seg = max_inst(mask_logits * object_score)
   2) dual-head fusion     : seg = max(seg, semantic_mask_logits)
@@ -26,7 +29,7 @@ class Sam3Harness:
         self,
         segearth_ov3_root: str = "repos/SegEarth-OV-3",
         bpe_path: str = "repos/SegEarth-OV-3/sam3/assets/bpe_simple_vocab_16e6.txt.gz",
-        checkpoint_path: str = "weights/sam3/sam3.pt",
+        checkpoint_path: str | None = None,
         device: str = "cuda",
         confidence_threshold: float = 0.4,
         use_sem_seg: bool = True,

@@ -31,6 +31,7 @@ def main():
     ap.add_argument("--out", default=CACHE_ROOT)
     ap.add_argument("--data-root", default="datasets/isaid")
     ap.add_argument("--conf-thd", type=float, default=0.4)
+    ap.add_argument("--checkpoint", default=None, help="local sam3.pt; default is the HF cache")
     ap.add_argument("--prob-thd", type=float, default=0.5)
     ap.add_argument("--query-batch", type=int, default=4)
     ap.add_argument("--ground-chunk", type=int, default=32)
@@ -62,7 +63,8 @@ def main():
     qitems = qitems[args.start:end]
     specs = [{"text": w} for w in D.ISAID_PROMPTS]
 
-    scorer = SegEarthScorer(confidence_threshold=args.conf_thd, device="cuda").build()
+    scorer = SegEarthScorer(confidence_threshold=args.conf_thd, device="cuda",
+                            checkpoint_path=args.checkpoint).build()
     acc = AreaAccumulator(num_cls=D.NUM_CLS, ignore_index=D.IGNORE_INDEX)
     fold_ids = {f: torch.tensor(ids, device="cuda") for f, ids in folds.items()}
 

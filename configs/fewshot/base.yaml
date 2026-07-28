@@ -13,6 +13,7 @@ support:
 eval:
   prob_thd: 0.5                # after argmax, max < thd falls to background (SegEarth-OV3 cfg_iSAID)
   conf_thd: 0.4                # SAM3 instance confidence threshold
+  sam3_checkpoint: null        # null = Hugging Face cache; set a path to reuse a local sam3.pt
   use_sem_seg: true
   use_presence_score: true
   use_transformer_decoder: true

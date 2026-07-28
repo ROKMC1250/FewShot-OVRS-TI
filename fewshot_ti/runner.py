@@ -76,6 +76,7 @@ def main():
         use_sem_seg=get(cfg, "eval.use_sem_seg", True),
         use_presence_score=get(cfg, "eval.use_presence_score", True),
         use_transformer_decoder=get(cfg, "eval.use_transformer_decoder", True),
+        checkpoint_path=get(cfg, "eval.sam3_checkpoint", None),
     ).build()
     method.build(scorer=scorer, device=device)
     if hasattr(method, "token_cache"):

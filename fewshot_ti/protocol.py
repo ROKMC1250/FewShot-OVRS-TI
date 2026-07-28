@@ -24,9 +24,10 @@ class SegEarthScorer:
 
     def __init__(self, confidence_threshold=0.4, device="cuda",
                  use_sem_seg=True, use_presence_score=True, use_transformer_decoder=True,
-                 segearth_ov3_root="repos/SegEarth-OV-3"):
+                 segearth_ov3_root="repos/SegEarth-OV-3", checkpoint_path=None):
         self.harness = Sam3Harness(
             segearth_ov3_root=segearth_ov3_root,
+            checkpoint_path=checkpoint_path,
             confidence_threshold=confidence_threshold,
             device=device,
             use_sem_seg=use_sem_seg,

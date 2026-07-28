@@ -137,23 +137,24 @@ torch 2.10.
 
 ### SAM3 weights
 
-The SAM3 checkpoint is gated on the Hugging Face Hub.
+The SAM3 checkpoint is gated on the Hugging Face Hub, so request access at
+[facebook/sam3](https://huggingface.co/facebook/sam3) and log in once:
 
-1. Request access at [facebook/sam3](https://huggingface.co/facebook/sam3).
-2. `hf auth login`
-3. Download both files into `weights/sam3/`, which is where the harness looks:
-
-```python
-from huggingface_hub import hf_hub_download
-
-for name in ("sam3.pt", "config.json"):
-    hf_hub_download("facebook/sam3", name, local_dir="weights/sam3")
+```bash
+hf auth login
 ```
 
-`weights/sam3/sam3.pt` (3.4 GB) is the only checkpoint this repository needs; the BPE
-tokenizer comes from the SegEarth-OV3 checkout and the learned tokens are written under
-`results/`. To keep the weights elsewhere, pass the path through
-`SegEarthScorer(...)` or symlink `weights/sam3`.
+Nothing else is needed. The first run downloads `sam3.pt` (3.4 GB) into the Hugging Face
+cache and every later run reads it from there. To reuse a copy you already have instead of
+downloading again, point the config at it:
+
+```bash
+python evaluate.py --method ti --dataset isaid --fold w10 --shots 5 --gpus 0 \
+  --set eval.sam3_checkpoint=/path/to/sam3.pt
+```
+
+The BPE tokenizer comes from the SegEarth-OV3 checkout, and the learned tokens are written
+under `results/`, so the checkpoint is the only weight file involved.
 
 ## Data Preparation
 

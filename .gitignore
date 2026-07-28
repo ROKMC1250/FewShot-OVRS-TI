@@ -17,8 +17,6 @@ datasets/**
 !datasets/**/.gitkeep
 results/*
 !results/.gitkeep
-weights/*
-!weights/.gitkeep
 repos
 
 *.pdf
